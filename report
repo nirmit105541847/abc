@@ -1,0 +1,173 @@
+Title: Automating Non-Functional Requirements (NFR) Generation with LLMs: Implications for an AI-Augmented Software Engineering Assistant
+Word count: ~1,350
+
+1. Introduction
+
+This unit’s project explores an AI-Augmented Software Engineering Assistant that can support developers across the lifecycle: code review, code completion, non-functional requirement (NFR) generation, release risk management, and productivity insights. This report investigates my assigned learning issue—Automated NFR Generation from functional requirements (FRs) using large language models (LLMs)—and synthesises evidence from nine recent, high-quality sources in AI-for-SE (software engineering). I explain what the topic is, why it matters, what the latest research shows, and how it contributes to our project vision.
+
+NFRs define how a system should behave (e.g., security, performance, usability) and are often under-specified compared to FRs, leading to rework and quality risks. Recent advances suggest LLMs can systematically infer and draft NFRs from FRs using standard quality models (e.g., ISO/IEC 25010), potentially lifting quality early and reducing cognitive load on engineers. A 2025 comparative study directly targets this capability, and I position it within the broader evidence on AI-assisted code review, code completion, risk-aware release, and productivity. 
+arXiv
+
+2. Learning Topic: Automated NFR Generation
+
+Problem. NFR elicitation is time-consuming, expertise-heavy, and error-prone. Missed or vague NFRs can cascade into performance, reliability, or security defects discovered late (and expensively).
+
+Emerging solution. LLM-based NFR generation aims to (i) map each FR to relevant quality attributes (e.g., Security, Reliability, Performance), then (ii) draft concrete NFR statements aligned with standards, ready for human review and refinement. The target benefits are breadth (fewer omissions), consistency (standard language), and earlier quality focus (shift-left). 
+arXiv
+
+Relevance to our Assistant. If the Assistant can propose credible NFRs alongside new or edited FRs, teams get an always-on “second set of eyes” for quality, complementing later activities such as automated code review and risk-aware release.
+
+3. Evidence & Key Findings
+3.1 Core evidence: Can LLMs generate useful NFRs?
+
+Almonte et al. (2025) design a prompting pipeline that, given FRs, (a) selects applicable ISO/IEC 25010 quality attributes and (b) generates candidate NFRs. On 34 representative FRs (sampled from a 3,964-FR corpus), the system produced 1,593 NFRs, evaluated by 10 experienced professionals (median 13 years). Results show high perceived validity and applicability (median 5.0/5; means 4.63 and 4.59, respectively) and 80.4% attribute-classification agreement with experts (8.3% near-miss, 11.3% mismatch). Model performance varies: Gemini-1.5-Pro led in attribute accuracy, while Llama-3.3-70B edged on validity/applicability. This supports feasibility—LLMs can draft high-quality NFR suggestions that align with expert judgement—while also signalling model-selection considerations. 
+arXiv
++2
+arXiv
++2
+
+Implications. NFR automation appears credible and useful when combined with human oversight. The Assistant should surface NFR drafts and let analysts/developers accept, refine, or reject them.
+
+3.2 What the code-review literature suggests for assurance
+
+Strong adjacent evidence comes from AI-powered code review research. Rasheed et al. (2024) present an LLM-based review agent trained on code, reviews, bug reports, and best-practice documentation to detect smells/bugs and suggest improvements—arguing it can even flag potential future risks beyond static analysis. This shows LLMs can reason over code/process artefacts, complementing NFR generation by catching quality issues later in the pipeline. 
+arXiv
++1
+ar5iv
+
+However, Tufano et al. (2024) offer a caution: a deep qualitative study across 2,291 predictions unveils clear success/failure zones for automated review tasks (commenting like a reviewer; implementing fixes). Techniques often struggle with multi-file, cross-component changes and dataset issues can skew benchmarks. The lesson for NFR generation is similar: provide better context (surrounding requirements, architecture hints) and always keep a human-in-the-loop. 
+IEEE Computer Society
+arXiv
+
+Finally, Nashaat & Miller (2024) propose CodeMentor, a pragmatic organisational framework for efficient fine-tuning with in-house data (reviews, issues) using PEFT/LoRA + RLHF to reduce compute and improve domain fit. For our Assistant, that means we can adapt NFR prompts/models to our domain without leaking sensitive data, and incrementally improve with reviewer feedback. 
+IEEE Computer Society
+
+3.3 Cost, speed, and the “simpler beats complex” design choice
+
+A key platform decision: agent-based vs. agentless. Xia et al. (2024) show AGENTLESS—a simple three-phase approach (localise → repair → validate)—outperforming complex autonomous agents on SWE-bench Lite while being cheaper and easier to reason about. The takeaway for NFR generation: a lightweight, deterministic pipeline (prompt → candidate NFRs → filters/validators → human review) may be more robust, transparent, and cost-effective than an opaque multi-tool agent. 
+arXiv
+
+On runtime efficiency, Sun et al. (ICSE 2024) demonstrate dynamic inference for code completion (skipping layers when confident), achieving ~11% speed-up with minimal quality loss—evidence that latency/cost optimisations for LLM features in the IDE/workflow are practical. Our Assistant could apply similar strategies to keep NFR suggestions snappy during authoring. 
+arXiv
+Researchr
+
+3.4 Developer productivity & adoption signals
+
+Adoption hinges on perceived value. Two user-studies are instructive:
+
+Ziegler et al. (CACM 2024) connect perceived productivity gains from GitHub Copilot to objective usage telemetry, highlighting that usefulness—not just correctness—drives impact. For NFRs, actionable, right-sized suggestions likely matter more than perfect ones. 
+Communications of the ACM
+ACM Digital Library
+ACM Digital Library
+
+Weber et al. (PCHI 2024) find significant productivity gains with AI assistance across modalities (auto-complete vs. conversational), and that interaction design shapes strategies and outcomes. For NFRs, where we display and how we edit drafts (inline next to FRs? separate panel? quick-accept chips?) will influence acceptance and trust. 
+ACM Digital Library
+MMI Lab
+
+3.5 Release quality and risk governance
+
+Mockus et al. (TOSEM 2025) study risk-aware code un-freeze at Meta and propose strategies to un-freeze safely by timing decisions, scoping affected subsystems, and screening diffs. Systematically capturing NFRs earlier feeds these risk models with clear quality constraints, helping triage diffs during freezes/un-freezes (e.g., performance-sensitive areas). NFR automation, therefore, supports risk and productivity beyond requirements. 
+ACM Digital Library
+研飞ivySCI
+University of Tennessee Knoxville
+
+4. Synthesis: Strengths, Limits, and Design Guidance
+
+Strengths of NFR automation
+
+Feasibility & quality: Expert-rated NFR drafts achieve high validity/applicability and 80%+ attribute agreement; multiple frontier models perform well. 
+arXiv
+
+Shift-left quality: Embeds quality thinking at the requirements stage, complementing code review and risk controls downstream. 
+arXiv
+IEEE Computer Society
+ACM Digital Library
+
+Cognitive relief: Mirrors code-completion gains—reduces effort on repetitive drafting while keeping humans in control. 
+Communications of the ACM
+ACM Digital Library
+
+Limitations / risks
+
+Context sensitivity: As with automated review, challenging cases need richer context (linked FRs, domain constraints, architecture notes). 
+IEEE Computer Society
+
+Model variance: Different LLMs trade off attribute accuracy vs. textual validity; teams must evaluate and tune for their domain. 
+arXiv
+
+Governance: NFR drafts must be traceable, versioned, and human-approved to avoid “rubber-stamping.” (Parallels with review automation.) 
+IEEE Computer Society
+
+Design guidance for our Assistant
+
+Keep it agentless and transparent. Use a simple pipeline: detect FR context → select likely quality attributes → generate NFR candidates → run rule/duplication filters → present for quick human decisions. 
+arXiv
+
+Optimise for usefulness. Favour concise, testable NFRs (with measurable thresholds) and just-in-time insertion beside the FR being edited (minimise context switching). 
+Communications of the ACM
+ACM Digital Library
+
+Institutionalise feedback. Log accepts/edits/rejects to fine-tune prompts or apply PEFT/LoRA with in-house data safely (no external leakage). 
+IEEE Computer Society
+
+Plan for performance. Employ dynamic inference where feasible and cache attribute-mapping for snappy UX. 
+arXiv
+
+Connect to risk. Tag NFRs by subsystem and risk category to feed freeze/un-freeze screening and dashboards. 
+ACM Digital Library
+
+5. Conclusion
+
+The literature indicates that LLM-based NFR generation is ready for careful, production-minded adoption. A focused pipeline can produce high-quality, standard-aligned NFR drafts that experts deem valid and applicable, while adjacent evidence from code review, code completion, and release risk shows how to safeguard quality, reduce effort, and integrate with downstream governance. For our AI-Augmented Assistant, the most sensible strategy is an agentless, human-centred NFR module that prioritises usefulness and transparency, improves through feedback, and slots into release-risk workflows. This approach promises better coverage and earlier attention to quality—raising project success probabilities with modest overhead.
+
+References (IEEE style)
+
+[1] J. T. Almonte, S. A. Boominathan, and N. Nascimento, “Automated Non-Functional Requirements Generation in Software Engineering with Large Language Models: A Comparative Study,” arXiv:2503.15248, 2025. 
+arXiv
+
+[2] Z. Rasheed et al., “AI-powered Code Review with LLMs: Early Results,” arXiv:2404.18496, 2024. 
+arXiv
++1
+
+[3] R. Tufano, O. Dabić, A. Mastropaolo, M. Ciniselli, and G. Bavota, “Code Review Automation: Strengths and Weaknesses of the State of the Art,” IEEE Trans. Softw. Eng., vol. 50, no. 2, pp. 338–355, 2024. 
+IEEE Computer Society
+
+[4] C. S. Xia, Y. Deng, S. Dunn, and L. Zhang, “AGENTLESS: Demystifying LLM-based Software Engineering Agents,” arXiv:2407.01489, 2024. 
+arXiv
+
+[5] M. Nashaat and J. Miller, “Towards Efficient Fine-Tuning of Language Models With Organizational Data for Automated Software Review,” IEEE Trans. Softw. Eng., vol. 50, no. 9, pp. 2240–2257, 2024. 
+IEEE Computer Society
+
+[6] A. Ziegler et al., “Measuring GitHub Copilot’s Impact on Productivity,” Commun. ACM, vol. 67, no. 3, pp. 54–63, 2024. 
+Communications of the ACM
+ACM Digital Library
+ACM Digital Library
+
+[7] T. Weber, M. Brandmaier, A. Schmidt, and S. Mayer, “Significant Productivity Gains through Programming with Large Language Models,” Proc. ACM Hum.–Comput. Interact., vol. 8, EICS, Art. 256, 2024. 
+ACM Digital Library
+
+[8] Z. Sun, X. Du, F. Song, S. Wang, and L. Li, “When Neural Code Completion Models Size up the Situation: Attaining Cheaper and Faster Completion through Dynamic Model Inference,” in Proc. ICSE 2024, Lisbon, 2024. 
+arXiv
+Researchr
+
+[9] A. Mockus et al., “Leveraging Risk Models to Improve Productivity for Effective Code Un-Freeze at Scale,” ACM Trans. Softw. Eng. Methodol., 2025. 
+ACM Digital Library
+University of Tennessee Knoxville
+
+Appendix A — GenAI use & prompts (required by unit policy)
+
+Tool used: ChatGPT (GPT-5 Thinking) as a writing assistant for idea organisation, literature synthesis across the nine uploaded readings, and grammar clarity. All claims are grounded in the cited sources above.
+
+Prompts used (verbatim):
+
+“Summarise the key contributions, methods, and findings of Automated Non-Functional Requirements Generation… (Almonte 2025) in 4–6 bullet points.”
+
+“List the main cautions/limitations highlighted in Tufano et al. (2024) about code review automation and map how they might apply to NFR generation.”
+
+“From Xia et al. (2024), extract the design principles of AGENTLESS that would translate to an NFR-generation feature.”
+
+“Draft a 1,200–1,500 word report with sections: Introduction, Learning Topic, Evidence & Key Findings, Synthesis, Conclusion; weave in short, plain-language links to the other readings.”
+
+“Polish for clarity, cohesion, and academic tone; keep citations; add an IEEE style reference list.”
+
+Note: No generated text was accepted without verification; all factual statements were cross-checked against the cited papers.
